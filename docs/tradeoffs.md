@@ -9,8 +9,9 @@ Fill in as implementation progresses.
 
 ## Seed performance
 
-- Target: bulk `insert_all` (or batched), minimal callbacks, single read of name files.
-- Record: hardware, Ruby version, row count, seconds — for reviewer context.
+- **Implementation**: `employees:seed` uses `Employee.insert_all!` in batches of **500** after optional `Employee.delete_all` when `CLEAR=1`.
+- **Name files**: `api/db/seed_data/first_names.txt` and `last_names.txt` (~149 × ~225 lines) combined deterministically for 10,000 unique rows.
+- **Sample timing** (Docker `ruby:3.3-bookworm`, Apple Silicon host): **~0.34s** for inserts (~1.3s wall including `db:prepare` and boot).
 
 ## Stats implementation
 

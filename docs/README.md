@@ -14,6 +14,8 @@ Assessment project: HR-facing salary tool (Rails API + React/Vite), 10k seed, TD
 | [PROGRESS.md](./PROGRESS.md) | Done / pending / next steps |
 | [how-to-use/README.md](./how-to-use/README.md) | Cursor playbooks + how to use `/new-feature` and `/bugfix-debug` |
 | [`.cursor/agents/README.md`](../.cursor/agents/README.md) | Project subagent definitions (Cursor-native) |
+| [README.md](../README.md) | Run instructions (host + Docker) |
+| [DEPLOYMENT.md](../DEPLOYMENT.md) | Build/env notes for real deploys |
 
 ## Artifacts for reviewers
 

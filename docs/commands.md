@@ -97,11 +97,10 @@ Typical URLs (see Compose file): API `http://localhost:3000`, Vite `http://local
 
 ```bash
 cd api
-bin/rails db:seed
-# or project-specific: bin/rails employees:seed
+bin/rails employees:seed CLEAR=1
 ```
 
-Record typical runtime in [tradeoffs.md](./tradeoffs.md) after the optimized seed exists.
+`CLEAR=1` runs `Employee.delete_all` before bulk insert. See [tradeoffs.md](./tradeoffs.md) for sample timings.
 
 ## Makefile shortcuts (optional)
 

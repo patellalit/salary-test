@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version-file: api/.ruby-version
+          bundler-cache: true
+          working-directory: api
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y build-essential libsqlite3-dev pkg-config
+      - name: Brakeman
+        working-directory: api
+        run: bin/brakeman --no-pager
+      - name: RuboCop
+        working-directory: api
+        run: bin/rubocop -f github
+      - name: Tests
+        working-directory: api
+        env:
+          RAILS_ENV: test
+        run: bin/rails db:test:prepare test
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test
