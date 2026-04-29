@@ -1,0 +1,17 @@
+# Salary management — project documentation
+
+Assessment project: HR-facing salary tool (Rails API + React/Vite), 10k seed, TDD-first delivery.
+
+| Document | Purpose |
+| -------- | ------- |
+| [architecture.md](./architecture.md) | System shape, boundaries, data model, API sketch |
+| [tdd-workflow.md](./tdd-workflow.md) | Red–green–refactor, test layers, commit rhythm |
+| [solid-principles.md](./solid-principles.md) | How SOLID maps to Rails/React in this repo |
+| [commands.md](./commands.md) | Local commands, env vars, Makefile; host + Docker |
+| [tradeoffs.md](./tradeoffs.md) | Decisions, performance notes, production scale path |
+| [cursor-rules/README.md](./cursor-rules/README.md) | Backup templates for `.cursor/rules/*.mdc` (canonical rules live in repo root `.cursor/rules/`) |
+| [workspace-services.md](./workspace-services.md) | `api/` + `frontend/` + DB layout, Compose reference, scaffold commands |
+
+## Artifacts for reviewers
+
+Keep short notes here or in `tradeoffs.md`: seed timings, prompts used with AI tools, CI links, deploy URL, demo video link.

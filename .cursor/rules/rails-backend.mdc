@@ -1,0 +1,23 @@
+---
+description: Rails API — TDD, layers, and patterns
+globs: api/**/*.rb
+alwaysApply: false
+---
+
+# Rails backend (`api/`)
+
+## TDD order
+
+1. Model or PORO spec → implementation.
+2. Request spec (status + JSON body) → controller/serializer.
+
+## Structure
+
+- **Controllers**: parse params, call one service/query, render JSON; avoid N+1 (`includes` where needed).
+- **Stats**: isolated object (e.g. `EmployeeStats::ByCountry`) — easy to unit test without full request cycle when logic is dense.
+- **Seeds**: bulk inserts; document task name in `docs/commands.md`.
+
+## Rails idioms
+
+- Use strong parameters; return **422** with clear errors for validation failures.
+- Add **indexes** for `country` and `(country, job_title)` when those columns exist.

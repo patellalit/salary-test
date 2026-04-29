@@ -1,0 +1,22 @@
+---
+description: React SPA — TDD-friendly components and API usage
+globs: frontend/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# React frontend (`frontend/`)
+
+## TDD
+
+- Prefer **Vitest + Testing Library**; test behavior and accessibility labels, not implementation details.
+- Mock HTTP at the boundary (MSW or stubbed client) so tests stay offline.
+
+## Patterns
+
+- **Hooks** or small modules for fetch/cache; components focus on UI.
+- Read API base URL from **env** (`import.meta.env.VITE_*`); no hard-coded production URLs.
+
+## UX constraints
+
+- Employee **list must paginate** (no loading 10k rows at once).
+- Forms: surface server validation errors from JSON responses.

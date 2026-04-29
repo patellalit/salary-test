@@ -1,0 +1,33 @@
+---
+description: Core standards — TDD-first, SOLID, stack, security for salary assessment
+alwaysApply: true
+---
+
+# Salary project — core rules
+
+## TDD
+
+- **New behavior**: write or extend a **failing test first**, then implement the minimum to pass, then refactor.
+- Keep tests **fast** and **deterministic** (no real network in unit/integration; fixed time if needed).
+- Prefer **request specs** for API contracts; **model specs** for validations and domain edge cases.
+
+## SOLID (practical)
+
+- **Thin controllers**; push multi-step or stat logic into **service/query objects** with focused tests.
+- **Stable JSON contracts**; extend additively when possible.
+- **React**: separate data fetching from dumb UI; small prop interfaces.
+
+## Stack reminder
+
+- Backend: **Rails API** in `api/` + **SQLite** (assignment). Frontend: **React + Vite + TypeScript** in `frontend/`.
+- **CORS**: allowlist only; never `Access-Control-Allow-Origin: *` in production.
+
+## Security & quality
+
+- No secrets in repo; use env vars.
+- Validate at API boundary; sanitize string inputs.
+- Money: **no floats** for persisted or aggregated salary — use integer cents or `BigDecimal` with a documented convention.
+
+## Scope
+
+- Match existing project layout. If the SPA is not under `frontend/`, update `globs` in `react-frontend.mdc`.
