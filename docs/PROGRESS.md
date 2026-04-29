@@ -26,8 +26,10 @@ This file tracks what’s done, what’s pending, and the next implementation st
 
 ## What to do next (if extending)
 
-- Auth / roles for HR (out of scope for minimal assessment)
-- CSV export, advanced filters, percentile stats in SQL
+See **[docs/next-phases.md](./next-phases.md)** for a full plan covering:
+
+1. **Phase A** — Authentication and HR roles (sessions vs JWT, `User`, policy/TDD slices).
+2. **Phase B** — **B2** advanced filters + query object, **B1** CSV export (streaming, same filters), **B3** percentile stats in SQL (Postgres vs SQLite trade-offs).
 
 ## Notes / decisions log
 

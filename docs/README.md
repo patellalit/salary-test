@@ -16,6 +16,7 @@ Assessment project: HR-facing salary tool (Rails API + React/Vite), 10k seed, TD
 | [`.cursor/agents/README.md`](../.cursor/agents/README.md) | Project subagent definitions (Cursor-native) |
 | [README.md](../README.md) | Run instructions (host + Docker) |
 | [DEPLOYMENT.md](../DEPLOYMENT.md) | Build/env notes for real deploys |
+| [next-phases.md](./next-phases.md) | Planned: HR auth + CSV / filters / SQL percentiles |
 
 ## Artifacts for reviewers
 
