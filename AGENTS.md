@@ -6,6 +6,8 @@
 - **TDD**: [docs/tdd-workflow.md](./docs/tdd-workflow.md) — tests before implementation.
 - **SOLID**: [docs/solid-principles.md](./docs/solid-principles.md).
 - **Commands**: [docs/commands.md](./docs/commands.md); root [Makefile](./Makefile) mirrors common tasks.
+- **Cursor playbooks**: [docs/how-to-use/README.md](./docs/how-to-use/README.md) — paste prompts for new features vs bugfix/debug.
+- **Cursor subagents**: [`.cursor/agents/README.md`](./.cursor/agents/README.md) — `/new-feature`, `/bugfix-debug` (see [Subagents](https://cursor.com/docs/agent/subagents)).
 
 ## Cursor rules
 

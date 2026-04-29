@@ -11,6 +11,9 @@ Assessment project: HR-facing salary tool (Rails API + React/Vite), 10k seed, TD
 | [tradeoffs.md](./tradeoffs.md) | Decisions, performance notes, production scale path |
 | [cursor-rules/README.md](./cursor-rules/README.md) | Backup templates for `.cursor/rules/*.mdc` (canonical rules live in repo root `.cursor/rules/`) |
 | [workspace-services.md](./workspace-services.md) | `api/` + `frontend/` + DB layout, Compose reference, scaffold commands |
+| [PROGRESS.md](./PROGRESS.md) | Done / pending / next steps |
+| [how-to-use/README.md](./how-to-use/README.md) | Cursor playbooks + how to use `/new-feature` and `/bugfix-debug` |
+| [`.cursor/agents/README.md`](../.cursor/agents/README.md) | Project subagent definitions (Cursor-native) |
 
 ## Artifacts for reviewers
 
