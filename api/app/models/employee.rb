@@ -11,16 +11,16 @@ class Employee < ApplicationRecord
   validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }, uniqueness: { case_sensitive: false }
   validates :salary_cents, numericality: { only_integer: true, greater_than: 0 }
 
-  def self.paginated(page:, per_page:)
+  def self.paginated(relation: all, page:, per_page:)
     page = page.to_i
     page = 1 if page < 1
     per = per_page.to_i
     per = 25 if per < 1
     per = 100 if per > 100
 
-    scope = order(:id)
-    total = scope.count
-    records = scope.offset((page - 1) * per).limit(per).to_a
+    rel = relation.order(:id)
+    total = rel.count
+    records = rel.offset((page - 1) * per).limit(per).to_a
 
     [ records, { page:, per_page: per, total_count: total } ]
   end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_29_200405) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_30_120000) do
   create_table "employees", force: :cascade do |t|
     t.string "full_name", null: false
     t.string "job_title", null: false
@@ -25,5 +25,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_29_200405) do
     t.index ["country", "job_title"], name: "index_employees_on_country_and_job_title"
     t.index ["country"], name: "index_employees_on_country"
     t.index ["email"], name: "index_employees_on_email", unique: true
+  end
+
+  create_table "users", force: :cascade do |t|
+    t.string "email", null: false
+    t.string "password_digest", null: false
+    t.integer "role", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_users_on_email", unique: true
   end
 end

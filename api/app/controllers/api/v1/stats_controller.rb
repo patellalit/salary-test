@@ -13,7 +13,10 @@ module Api
 
         stats = EmployeeStats::ByCountry.new(code).call
         if stats.nil?
-          render json: { data: { country: code, count: 0, min_salary_cents: nil, max_salary_cents: nil, avg_salary_cents: nil, spread_cents: nil } }
+          render json: { data: {
+            country: code, count: 0, min_salary_cents: nil, max_salary_cents: nil, avg_salary_cents: nil, spread_cents: nil,
+            p50_salary_cents: nil, p75_salary_cents: nil, p90_salary_cents: nil
+          } }
         else
           render json: { data: stats }
         end

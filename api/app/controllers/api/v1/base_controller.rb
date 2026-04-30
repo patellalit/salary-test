@@ -3,6 +3,8 @@
 module Api
   module V1
     class BaseController < ApplicationController
+      include ApiAuthenticatable
+
       rescue_from ActiveRecord::RecordNotFound, with: :record_not_found
 
       private

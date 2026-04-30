@@ -23,6 +23,9 @@ module EmployeeStats
       assert_equal 200_00, stats[:max_salary_cents]
       assert_equal 150_00, stats[:avg_salary_cents]
       assert_equal 100_00, stats[:spread_cents]
+      assert_equal 200_00, stats[:p50_salary_cents]
+      assert stats[:p75_salary_cents].present?
+      assert stats[:p90_salary_cents].present?
     end
   end
 end

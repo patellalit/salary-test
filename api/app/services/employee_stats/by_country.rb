@@ -21,7 +21,10 @@ module EmployeeStats
         min_salary_cents: min_c,
         max_salary_cents: max_c,
         avg_salary_cents: avg.round,
-        spread_cents: max_c - min_c
+        spread_cents: max_c - min_c,
+        p50_salary_cents: Percentiles.nearest_rank_salary_cents(scope, 0.5),
+        p75_salary_cents: Percentiles.nearest_rank_salary_cents(scope, 0.75),
+        p90_salary_cents: Percentiles.nearest_rank_salary_cents(scope, 0.9)
       }
     end
   end
