@@ -14,7 +14,7 @@ module Api
       end
 
       def export
-        scope = EmployeeSearch.call(filter_params.to_h).order(:id)
+        scope = EmployeeSearch.call(filter_params.to_h).includes(:department, :employment_type).order(:id)
         if scope.count > 50_000
           render json: { errors: { base: [ "Export limited to 50,000 rows; narrow filters." ] } }, status: :unprocessable_entity
           return
@@ -57,12 +57,15 @@ module Api
       private
 
       def employee_params
-        params.permit(:full_name, :job_title, :country, :email, :salary_cents, :department, :employment_type, :joined_on)
+        params.permit(
+          :full_name, :job_title, :country, :email, :salary_cents,
+          :department_id, :employment_type_id, :joined_on
+        )
       end
 
       def filter_params
         params.permit(
-          :country, :job_title, :department, :employment_type,
+          :country, :job_title, :department_id, :employment_type_id,
           :salary_cents_gte, :salary_cents_lte, :joined_on_after, :joined_on_before
         )
       end
@@ -79,8 +82,8 @@ module Api
                 e.country,
                 e.salary_cents,
                 e.email,
-                e.department,
-                e.employment_type,
+                e.department&.name,
+                e.employment_type&.name,
                 e.joined_on&.iso8601
               ]
             )

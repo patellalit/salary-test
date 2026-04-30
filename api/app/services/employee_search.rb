@@ -14,12 +14,12 @@ class EmployeeSearch
       scope = scope.where("LOWER(job_title) LIKE LOWER(?)", like)
     end
 
-    if (d = params["department"].presence)
-      scope = scope.where(department: d.strip)
+    if (id = params["department_id"].presence)
+      scope = scope.where(department_id: id.to_i)
     end
 
-    if (et = params["employment_type"].presence)
-      scope = scope.where(employment_type: et.strip)
+    if (id = params["employment_type_id"].presence)
+      scope = scope.where(employment_type_id: id.to_i)
     end
 
     if (g = params["salary_cents_gte"].presence)

@@ -1,0 +1,423 @@
+openapi: 3.0.3
+info:
+  title: HR Salary API
+  version: "1.0"
+  description: |
+    Rails 8 JSON API for employees and salary stats. **SQLite** in development; auth uses **JWT access + refresh** tokens.
+
+    - OpenAPI document: `GET /openapi.yaml`
+    - Liveness: `GET /up` (Rails), app health with DB probe: `GET /api/v1/health`
+servers:
+  - url: http://localhost:3500
+    description: Local default (see `VITE_API_BASE_URL` for your machine)
+
+tags:
+  - name: session
+  - name: employees
+  - name: stats
+  - name: meta
+
+paths:
+  /api/v1/health:
+    get:
+      tags: [meta]
+      summary: Health check with database probe
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  db: { type: string, example: "connected" }
+                  database: { type: string, example: sqlite3 }
+                  time: { type: string, format: date-time }
+                  rails_env: { type: string }
+        "503":
+          description: Database unavailable
+
+  /api/v1/session:
+    post:
+      tags: [session]
+      summary: Sign in (issue access + refresh tokens)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+      responses:
+        "201":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionCreated"
+        "401":
+          description: Invalid credentials
+        "429":
+          description: Too many requests (rate limited)
+    get:
+      tags: [session]
+      summary: Current user
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/User"
+        "401":
+          description: Missing or invalid access token
+    delete:
+      tags: [session]
+      summary: Sign out (client discards tokens)
+      responses:
+        "204":
+          description: No content
+
+  /api/v1/session/refresh:
+    post:
+      tags: [session]
+      summary: Rotate tokens using refresh token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token: { type: string }
+      responses:
+        "200":
+          description: New token pair
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenPair"
+        "401":
+          description: Invalid refresh token
+        "429":
+          description: Too many requests
+
+  /api/v1/employees:
+    get:
+      tags: [employees]
+      summary: List employees (paginated, filterable)
+      parameters:
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/perPage"
+        - name: country
+          in: query
+          schema: { type: string }
+        - name: job_title
+          in: query
+          schema: { type: string }
+        - name: department
+          in: query
+          schema: { type: string }
+        - name: employment_type
+          in: query
+          schema: { type: string }
+        - name: salary_cents_gte
+          in: query
+          schema: { type: string }
+        - name: salary_cents_lte
+          in: query
+          schema: { type: string }
+        - name: joined_on_after
+          in: query
+          schema: { type: string, format: date }
+        - name: joined_on_before
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Page of employees
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmployeesList"
+        "401":
+          description: Unauthorized
+    post:
+      tags: [employees]
+      summary: Create employee (hr_admin only)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployeeWrite"
+      responses:
+        "201":
+          description: Created
+        "403":
+          description: Read-only role
+        "422":
+          description: Validation error
+
+  /api/v1/employees/export:
+    get:
+      tags: [employees]
+      summary: Download CSV (same query filters as index; cap 50k rows)
+      parameters:
+        - name: country
+          in: query
+          schema: { type: string }
+        - name: job_title
+          in: query
+          schema: { type: string }
+        - name: department
+          in: query
+          schema: { type: string }
+        - name: employment_type
+          in: query
+          schema: { type: string }
+        - name: salary_cents_gte
+          in: query
+          schema: { type: string }
+        - name: salary_cents_lte
+          in: query
+          schema: { type: string }
+        - name: joined_on_after
+          in: query
+          schema: { type: string }
+        - name: joined_on_before
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: CSV stream
+          content:
+            text/csv:
+              schema: { type: string, format: binary }
+        "422":
+          description: Too many rows for export
+        "401":
+          description: Unauthorized
+
+  /api/v1/employees/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer }
+    get:
+      tags: [employees]
+      summary: Show employee
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Employee"
+        "404":
+          description: Not found
+    patch:
+      tags: [employees]
+      summary: Update employee (hr_admin only)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployeeWritePartial"
+      responses:
+        "200":
+          description: Updated
+        "403":
+          description: Read-only role
+        "422":
+          description: Validation error
+    delete:
+      tags: [employees]
+      summary: Delete employee (hr_admin only)
+      responses:
+        "204":
+          description: Deleted
+        "403":
+          description: Read-only role
+
+  /api/v1/stats/by_country/{country}:
+    get:
+      tags: [stats]
+      summary: Aggregates and percentiles for a country
+      parameters:
+        - name: country
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/CountryStats"
+
+  /api/v1/stats/by_title:
+    get:
+      tags: [stats]
+      summary: Average salary for job title in country
+      parameters:
+        - name: country
+          in: query
+          required: true
+          schema: { type: string }
+        - name: job_title
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/TitleStats"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Short-lived access token from `POST /api/v1/session`
+
+  parameters:
+    page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    perPage:
+      name: per_page
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        email: { type: string }
+        role: { type: string, enum: [hr_admin, hr_readonly] }
+
+    SessionCreated:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            access_token: { type: string }
+            refresh_token: { type: string }
+            expires_in: { type: integer, description: Access token lifetime in seconds }
+            token_type: { type: string, example: Bearer }
+            user:
+              $ref: "#/components/schemas/User"
+
+    TokenPair:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            access_token: { type: string }
+            refresh_token: { type: string }
+            expires_in: { type: integer }
+            token_type: { type: string, example: Bearer }
+
+    Employee:
+      type: object
+      properties:
+        id: { type: integer }
+        full_name: { type: string }
+        job_title: { type: string }
+        country: { type: string }
+        salary_cents: { type: integer }
+        email: { type: string }
+        department: { type: string, nullable: true }
+        employment_type: { type: string, nullable: true }
+        joined_on: { type: string, format: date, nullable: true }
+
+    EmployeeWrite:
+      type: object
+      required: [full_name, job_title, country, email, salary_cents]
+      properties:
+        full_name: { type: string }
+        job_title: { type: string }
+        country: { type: string }
+        email: { type: string }
+        salary_cents: { type: integer }
+        department: { type: string }
+        employment_type: { type: string }
+        joined_on: { type: string, format: date }
+
+    EmployeeWritePartial:
+      type: object
+      properties:
+        full_name: { type: string }
+        job_title: { type: string }
+        country: { type: string }
+        email: { type: string }
+        salary_cents: { type: integer }
+        department: { type: string }
+        employment_type: { type: string }
+        joined_on: { type: string, format: date }
+
+    EmployeesList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Employee"
+        meta:
+          type: object
+          properties:
+            page: { type: integer }
+            per_page: { type: integer }
+            total_count: { type: integer }
+
+    CountryStats:
+      type: object
+      properties:
+        country: { type: string }
+        count: { type: integer }
+        min_salary_cents: { type: integer, nullable: true }
+        max_salary_cents: { type: integer, nullable: true }
+        avg_salary_cents: { type: integer, nullable: true }
+        spread_cents: { type: integer, nullable: true }
+        p50_salary_cents: { type: integer, nullable: true }
+        p75_salary_cents: { type: integer, nullable: true }
+        p90_salary_cents: { type: integer, nullable: true }
+
+    TitleStats:
+      type: object
+      properties:
+        country: { type: string }
+        job_title: { type: string }
+        count: { type: integer }
+        avg_salary_cents: { type: integer, nullable: true }
+        min_salary_cents: { type: integer, nullable: true }
+        max_salary_cents: { type: integer, nullable: true }
+
+security:
+  - bearerAuth: []

@@ -5,9 +5,23 @@ require "test_helper"
 class EmployeeSearchTest < ActiveSupport::TestCase
   setup do
     Employee.delete_all
-    Employee.create!(full_name: "A", job_title: "Engineer", country: "US", email: "a@x.com", salary_cents: 100_00, department: "Eng")
-    Employee.create!(full_name: "B", job_title: "Designer", country: "US", email: "b@x.com", salary_cents: 200_00, department: "Product")
-    Employee.create!(full_name: "C", job_title: "Engineer", country: "GB", email: "c@x.com", salary_cents: 300_00, department: "Eng")
+    Department.delete_all
+    EmploymentType.delete_all
+    @eng = Department.create!(name: "Eng")
+    @product = Department.create!(name: "Product")
+    @ft = EmploymentType.create!(name: "full_time")
+    Employee.create!(
+      full_name: "A", job_title: "Engineer", country: "US", email: "a@x.com", salary_cents: 100_00,
+      department: @eng, employment_type: @ft
+    )
+    Employee.create!(
+      full_name: "B", job_title: "Designer", country: "US", email: "b@x.com", salary_cents: 200_00,
+      department: @product, employment_type: @ft
+    )
+    Employee.create!(
+      full_name: "C", job_title: "Engineer", country: "GB", email: "c@x.com", salary_cents: 300_00,
+      department: @eng, employment_type: @ft
+    )
   end
 
   test "filters by country" do
@@ -19,8 +33,12 @@ class EmployeeSearchTest < ActiveSupport::TestCase
     assert_equal 2, ids.size
   end
 
-  test "filters by department" do
-    assert_equal 2, EmployeeSearch.call({ "department" => "Eng" }).count
+  test "filters by department_id" do
+    assert_equal 2, EmployeeSearch.call({ "department_id" => @eng.id.to_s }).count
+  end
+
+  test "filters by employment_type_id" do
+    assert_equal 3, EmployeeSearch.call({ "employment_type_id" => @ft.id.to_s }).count
   end
 
   test "filters by salary range" do

@@ -12,3 +12,12 @@ User.find_or_create_by!(email: "viewer@example.com") do |u|
   u.password_confirmation = "password"
   u.role = :hr_readonly
 end
+
+# Dropdown lists for employees UI
+%w[Engineering Product People Finance Operations Legal Sales].each do |name|
+  Department.find_or_create_by!(name:)
+end
+
+%w[full_time part_time contract].each do |name|
+  EmploymentType.find_or_create_by!(name:)
+end

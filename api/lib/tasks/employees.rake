@@ -20,8 +20,8 @@ namespace :employees do
       "Staff Engineer", "Director of Engineering"
     ].freeze
     countries = %w[US GB IN DE CA FR NL AU JP BR SG ES IT MX].freeze
-    departments = %w[Engineering Product People Finance Operations Legal Sales].freeze
-    employment_types = %w[full_time part_time contract].freeze
+    dept_records = %w[Engineering Product People Finance Operations Legal Sales].map { |n| Department.find_or_create_by!(name: n) }
+    et_records = %w[full_time part_time contract].map { |n| EmploymentType.find_or_create_by!(name: n) }
 
     if ENV["CLEAR"].to_s == "1"
       Employee.delete_all
@@ -39,8 +39,8 @@ namespace :employees do
         country: country,
         email: "seed.employee.#{i}@example.test",
         salary_cents: 35_000_00 + ((i * 1_337) % 450_000_00),
-        department: departments[i % departments.size],
-        employment_type: employment_types[i % employment_types.size],
+        department_id: dept_records[i % dept_records.size].id,
+        employment_type_id: et_records[i % et_records.size].id,
         joined_on: Date.current - (i % 3650),
         created_at: now,
         updated_at: now

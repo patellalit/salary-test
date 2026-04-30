@@ -193,6 +193,8 @@ GEM
     raabro (1.4.0)
     racc (1.8.1)
     rack (3.2.6)
+    rack-attack (6.8.0)
+      rack (>= 1.0, < 4)
     rack-cors (3.0.0)
       logger
       rack (>= 3.0.14)
@@ -345,6 +347,7 @@ DEPENDENCIES
   jwt (~> 2.10)
   kamal
   puma (>= 5.0)
+  rack-attack (~> 6.7)
   rack-cors
   rails (~> 8.0.5)
   rubocop-rails-omakase

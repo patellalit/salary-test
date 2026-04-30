@@ -3,6 +3,9 @@
 class Employee < ApplicationRecord
   ISO_COUNTRY = /\A[A-Z]{2}\z/.freeze
 
+  belongs_to :department, optional: true
+  belongs_to :employment_type, optional: true
+
   before_validation :normalize_country
 
   validates :full_name, presence: true
@@ -18,7 +21,7 @@ class Employee < ApplicationRecord
     per = 25 if per < 1
     per = 100 if per > 100
 
-    rel = relation.order(:id)
+    rel = relation.includes(:department, :employment_type).order(:id)
     total = rel.count
     records = rel.offset((page - 1) * per).limit(per).to_a
 
@@ -33,8 +36,10 @@ class Employee < ApplicationRecord
       country:,
       salary_cents:,
       email:,
-      department:,
-      employment_type:,
+      department: department&.name,
+      department_id: department_id,
+      employment_type: employment_type&.name,
+      employment_type_id: employment_type_id,
       joined_on: joined_on&.iso8601
     }
   end
