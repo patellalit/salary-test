@@ -93,6 +93,14 @@ docker compose up --build
 
 Typical URLs (see Compose file): API `http://localhost:3500`, Vite `http://localhost:5173`.
 
+After adding or upgrading **npm** packages, **`web`** installs them on startup (named volume on `node_modules`). If Vite cannot resolve a module, run **`make rebuild`** from the repo root, or **`docker compose run --rm web npm install`**, then **`docker compose up -d`** — see [development-setup.md](./development-setup.md).
+
+```bash
+make rebuild    # rebuild images, npm install into web volume, recreate containers
+make up
+make recreate   # recreate containers without image rebuild
+```
+
 ## Seed (10,000 employees)
 
 ```bash

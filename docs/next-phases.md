@@ -1,6 +1,17 @@
-# Next phases — planned extensions
+# Next phases — design history and backlog
 
-This document plans **two** follow-on tracks after the minimal assessment baseline. Nothing here is implemented until you prioritize and run the `/new-feature` playbook (see [how-to-use/new-feature.md](./how-to-use/new-feature.md)).
+Originally a **plan** for extending the assessment baseline. **Phase A and B1 / B2 / B3 are implemented** in this repo on **SQLite** (see [PROGRESS.md](./PROGRESS.md)). The sections below retain the original design notes for context; treat **“Suggested execution order”** as historical.
+
+**Shipped at a glance**
+
+- **Phase A** — `User`, JWT **access + refresh** (access payload includes **`role`**), `POST /api/v1/session`, `POST /api/v1/session/refresh`, RBAC (`hr_admin` / `hr_readonly`), rack-attack on login/refresh (non-test envs), shorter access TTL in production (env).
+- **B2** — `EmployeeSearch`, query params on `GET /api/v1/employees`, pagination.
+- **B1** — `GET /api/v1/employees/export`, streaming CSV, same filters as index, 50k row cap.
+- **B3** — Country **p50 / p75 / p90** via **`EmployeeStats::Percentiles`** (nearest-rank SQL friendly to **SQLite** — no Postgres requirement).
+- **Ops** — `GET /api/v1/health`, `GET /openapi.yaml`, guidance in [monitoring.md](./monitoring.md).
+- **Reference data / admin lookups** — `Department` / `EmploymentType` tables, FKs on `employees`, **`/api/v1/departments`** and **`/api/v1/employment_types`** (admin mutations), SPA **`/lookups`** guarded by JWT role.
+
+**Future backlog** (optional): SSO/OAuth, Pundit policies, composite DB indexes after `EXPLAIN QUERY PLAN`, E2E Playwright, richer monitoring (Sentry), httpOnly refresh cookies behind one origin.
 
 ---
 
@@ -56,9 +67,9 @@ Ensure only authenticated **HR-privileged** users can read salary data and mutat
 3. **Controller concern** — `authenticate!` tested via a dummy controller or scoped request tests on `/employees`.
 4. **Policy/spec** — `hr_readonly` cannot DELETE (request spec proves 403).
 
-### Migration note
+### Migration note (historical)
 
-Introducing auth is a good moment to switch **SQLite → PostgreSQL** in deployed environments so concurrent sessions and migrations behave like production databases.
+The original note suggested **SQLite → PostgreSQL** when adding auth. **This project keeps SQLite** by design for the assessment and uses JWT + percentiles that work on SQLite. PostgreSQL remains an optional later swap for high-concurrency production.
 
 ---
 
@@ -159,15 +170,15 @@ flowchart LR
 
 - **CSV (B1)** should require **HR auth (phase A)** for salary downloads.
 - **Filters (B2)** should land **before** CSV so export reuses **`EmployeeSearch::Query`**.
-- **Percentiles (B3)** can follow once `EmployeeStats` contract is stable; aligns with Postgres in CI.
+- **Percentiles (B3)** can follow once `EmployeeStats` contract is stable. **Implemented on SQLite** without Postgres-only `percentile_cont`.
 
 ---
 
-## Suggested execution order
+## Suggested execution order (historical — already done in this repo)
 
-1. **Phase A** (auth + HR roles).
-2. **B2** (filters + query object + indexes).
-3. **B1** (CSV using the same relation as `index`).
-4. **B3** (percentiles; add Postgres CI service when adopting `percentile_cont`).
+1. Phase A (auth + HR roles) — **done**
+2. B2 (filters + query object + indexes) — **done** (`EmployeeSearch`; extra indexes still optional)
+3. B1 (CSV using the same relation as `index`) — **done**
+4. B3 (percentiles) — **done** on SQLite via ordered subqueries
 
-Update [PROGRESS.md](./PROGRESS.md) as each slice merges.
+Update [PROGRESS.md](./PROGRESS.md) when you add new slices beyond this list.

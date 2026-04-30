@@ -25,6 +25,8 @@ npm run dev
 
 Open http://localhost:5173 — API at http://localhost:3500.
 
+API contract: `GET http://localhost:3500/openapi.yaml` — health (with DB ping): `GET /api/v1/health` (see `docs/monitoring.md`).
+
 ## Docker Compose
 
 ```bash
