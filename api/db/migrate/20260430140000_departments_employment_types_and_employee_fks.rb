@@ -19,11 +19,11 @@ class DepartmentsEmploymentTypesAndEmployeeFks < ActiveRecord::Migration[8.0]
 
     say_with_time "backfill_department_and_employment_type_ids" do
       Employee.reset_column_information
-      Employee.where.not(department: [nil, ""]).find_each do |e|
+      Employee.where.not(department: [ nil, "" ]).find_each do |e|
         d = Department.find_or_create_by!(name: e.read_attribute(:department).to_s.strip)
         e.update_columns(department_id: d.id)
       end
-      Employee.where.not(employment_type: [nil, ""]).find_each do |e|
+      Employee.where.not(employment_type: [ nil, "" ]).find_each do |e|
         et = EmploymentType.find_or_create_by!(name: e.read_attribute(:employment_type).to_s.strip)
         e.update_columns(employment_type_id: et.id)
       end
