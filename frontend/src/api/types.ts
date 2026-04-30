@@ -6,7 +6,9 @@ export type Employee = {
   salary_cents: number
   email: string
   department: string | null
+  department_id: number | null
   employment_type: string | null
+  employment_type_id: number | null
   joined_on: string | null
 }
 
@@ -41,8 +43,8 @@ export type ApiErrors = Record<string, string[]>
 export type EmployeeFilters = {
   country?: string
   job_title?: string
-  department?: string
-  employment_type?: string
+  department_id?: string
+  employment_type_id?: string
   salary_cents_gte?: string
   salary_cents_lte?: string
   joined_on_after?: string

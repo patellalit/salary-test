@@ -8,8 +8,8 @@ export type EmployeePayload = {
   country: string
   email: string
   salary_cents: number
-  department?: string
-  employment_type?: string
+  department_id?: number
+  employment_type_id?: number
   joined_on?: string
 }
 
@@ -17,8 +17,8 @@ function appendFilters(u: URL, filters: EmployeeFilters) {
   const entries: [string, string][] = [
     ['country', filters.country ?? ''],
     ['job_title', filters.job_title ?? ''],
-    ['department', filters.department ?? ''],
-    ['employment_type', filters.employment_type ?? ''],
+    ['department_id', filters.department_id ?? ''],
+    ['employment_type_id', filters.employment_type_id ?? ''],
     ['salary_cents_gte', filters.salary_cents_gte ?? ''],
     ['salary_cents_lte', filters.salary_cents_lte ?? ''],
     ['joined_on_after', filters.joined_on_after ?? ''],
