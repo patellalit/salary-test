@@ -38,6 +38,24 @@ export type TitleStats = {
   max_salary_cents: number | null
 }
 
+export type JoinsTimeseriesPoint = {
+  period: string
+  hires: number
+  avg_salary_cents: number | null
+}
+
+export type JoinsTimeseriesData = {
+  granularity: string
+  start_on: string
+  end_on: string
+  filters_applied: {
+    country: string | null
+    department_id: number | null
+    employment_type_id: number | null
+  }
+  points: JoinsTimeseriesPoint[]
+}
+
 export type ApiErrors = Record<string, string[]>
 
 export type EmployeeFilters = {

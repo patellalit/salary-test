@@ -41,7 +41,7 @@ namespace :employees do
         salary_cents: 35_000_00 + ((i * 1_337) % 450_000_00),
         department_id: dept_records[i % dept_records.size].id,
         employment_type_id: et_records[i % et_records.size].id,
-        joined_on: Date.current - (i % 3650),
+        joined_on: Date.current - Random.new(i + 9_043).rand(5475),
         created_at: now,
         updated_at: now
       }

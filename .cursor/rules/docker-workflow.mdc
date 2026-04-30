@@ -1,0 +1,39 @@
+---
+description: Run dev commands via Docker Compose or root Makefile — never host Ruby/npm for this repo
+alwaysApply: true
+---
+
+# Docker-first workflow (`salary-test`)
+
+## Rule
+
+Use **containers** for every project command (Rails, bundles, npm, Vitest, lint, builds, DB tasks). Prefer **`make`** from the **repository root**; it wraps `docker compose run` / `docker compose up`.
+
+Do **not** tell the user to run `cd api && bin/rails …`, host `bundle install`, or host `npm run …` for this codebase unless escaping Docker is explicitly requested.
+
+## Prefer
+
+| Goal | Command (repo root) |
+| ---- | -------------------- |
+| Start stack | `make up` |
+| Rails tests | `make api-test` |
+| Frontend test / build / lint | `make frontend-test`, `make frontend-build`, `make frontend-lint` |
+| DB prepare | `make api-db` |
+| Full wipe + reseed | `make api-db-reset-seed` |
+| Bulk employees seed | `make api-seed-employees` or `make api-seed-employees-clear` |
+| Bundle install | `make api-bundle` |
+| NPM install | `make frontend-install` |
+| Rails console | `make api-console` |
+| Discover targets | `make help` |
+
+## Long-running servers
+
+Use `make api-server` (API only, foreground) or `make frontend-dev` (web only), or **`make up`** for both detached.
+
+## Agent / Cursor shell
+
+When executing tooling yourself, invoke the same **`make`** targets (or `docker compose run --rm api …` / `docker compose run --rm web …`) from the repo root.
+
+## Reference
+
+Human-oriented details: [docs/commands.md](../../docs/commands.md).

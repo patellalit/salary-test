@@ -14,8 +14,14 @@ module Api
           password_confirmation: "secret12",
           role: :hr_readonly
         )
-        Employee.create!(full_name: "A", job_title: "Dev", country: "US", email: "s1@x.com", salary_cents: 100_00)
-        Employee.create!(full_name: "B", job_title: "Dev", country: "US", email: "s2@x.com", salary_cents: 300_00)
+        Employee.create!(
+          full_name: "A", job_title: "Dev", country: "US", email: "s1@x.com", salary_cents: 100_00,
+          joined_on: Date.new(2024, 1, 10)
+        )
+        Employee.create!(
+          full_name: "B", job_title: "Dev", country: "US", email: "s2@x.com", salary_cents: 300_00,
+          joined_on: Date.new(2024, 1, 20)
+        )
       end
 
       test "by_country requires auth" do
@@ -64,6 +70,39 @@ module Api
         data = JSON.parse(response.body)["data"]
         assert_equal "Dev", data["job_title"]
         assert_equal 200_00, data["avg_salary_cents"]
+      end
+
+      test "joins_timeseries requires auth" do
+        get "/api/v1/stats/joins_timeseries",
+          params: { start_date: "2024-01-01", end_date: "2024-12-31" }
+        assert_response :unauthorized
+      end
+
+      test "joins_timeseries rejects missing start_date" do
+        get "/api/v1/stats/joins_timeseries",
+          params: { end_date: "2024-12-31" },
+          headers: auth_headers(@user)
+        assert_response :unprocessable_entity
+      end
+
+      test "joins_timeseries returns monthly hires" do
+        get "/api/v1/stats/joins_timeseries",
+          params: { start_date: "2024-01-01", end_date: "2024-01-31" },
+          headers: auth_headers(@user)
+
+        assert_response :success
+        body = JSON.parse(response.body)
+        data = body["data"]
+        assert_equal "month", data["granularity"]
+        assert_equal "2024-01", data["points"].first["period"]
+        assert_operator data["points"].first["hires"].to_i, :>=, 2
+      end
+
+      test "joins_timeseries rejects oversized range" do
+        get "/api/v1/stats/joins_timeseries",
+          params: { start_date: "1990-01-01", end_date: Date.current.iso8601 },
+          headers: auth_headers(@user)
+        assert_response :unprocessable_entity
       end
     end
   end

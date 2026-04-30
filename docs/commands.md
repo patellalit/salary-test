@@ -1,123 +1,99 @@
 # Commands
 
-Conventions: **API** lives in [`api/`](../api/); **frontend** in [`frontend/`](../frontend/). Run all examples from the **repository root** unless noted.
+**Convention:** run **Rails** and **Node/Vite** work **inside Docker Compose** from the repo root. Use **`make`** targets (they wrap `docker compose`); do not rely on host Ruby or Node for this project.
+
+Conventions: **API** in [`api/`](../api/); **frontend** in [`frontend/`](../frontend/).
 
 ## Prerequisites
 
 | Tool | Notes |
 | ---- | ----- |
-| Ruby | Version in `api/.ruby-version` after Rails is generated |
-| Bundler | `gem install bundler` |
-| Node.js | LTS; exact version in `frontend/package.json` (`engines`) or `.nvmrc` when added |
-| Docker Desktop | Optional — for Compose |
+| **Docker Desktop** | Required for local dev |
+| Makefile | macOS/Linux — use `make` from repo root |
 
-## Cursor / editor
+Host Ruby/Node are optional (e.g. editor integrations only).
 
-| Action | Command |
-| ------ | ------- |
-| Reload rules after editing `.cursor/rules/*.mdc` | No command — Cursor picks up project rules automatically; restart chat if needed |
-
-## API (Rails) — from repo root
-
-Requires `api/` (Rails app). Adjust if you use a different path.
+## Quick start
 
 ```bash
-cd api
-
-bundle install
-bin/rails db:prepare
-bin/rails db:seed          # when seed task exists
-
-# Tests (pick one — project will use Minitest or RSpec)
-bin/rails test
-# or: bundle exec rspec
-
-# Server (default port 3500 — was 3000; often busy)
-bin/rails server -b 0.0.0.0 -p 3500
+make up
 ```
 
-### API environment (examples)
+- API: `http://localhost:3500`
+- Vite: `http://localhost:5173`
 
-| Variable | Purpose |
-| -------- | ------- |
-| `RAILS_ENV` | `development`, `test`, `production` |
-| `PORT` | Override listen port if supported by `bin/rails server` / Puma |
+See `make help` for all targets.
 
-## Frontend (Vite + React) — from repo root
+## Makefile (primary)
 
-Requires `frontend/`.
+From the **repository root**:
+
+| Make target | What it runs (in container) |
+| ----------- | ------------------------- |
+| `make up` | `docker compose up -d --build` (api + web) |
+| `make down` | stop stack |
+| `make api-bundle` | `bundle install` in **api** |
+| `make api-db` | `bin/rails db:prepare` |
+| `make api-db-reset-seed` | `db:reset` + `employees:seed` (destructive) |
+| `make api-seed-employees` | `employees:seed` |
+| `make api-seed-employees-clear` | `CLEAR=1 employees:seed` |
+| `make api-test` | `db:test:prepare` + `bin/rails test` |
+| `make api-console` | `bin/rails console` |
+| `make api-server` | foreground `docker compose up api` |
+| `make frontend-install` | `npm install` in **web** |
+| `make frontend-dev` | foreground `docker compose up web` |
+| `make frontend-test` | `npm run test` |
+| `make frontend-build` | `npm run build` |
+| `make frontend-lint` | `npm run lint` |
+| `make test` | `api-test` + `frontend-test` |
+| `make rebuild` | rebuild images, web `npm install`, recreate |
+
+## Raw Docker Compose (when not using Make)
+
+One-off API task:
 
 ```bash
-cd frontend
-
-npm install
-npm run dev              # Vite dev server (often http://localhost:5173)
-npm run build
-npm run test             # Vitest — when configured
-npm run lint             # when configured
+docker compose run --rm api bin/rails db:version
 ```
 
-### Frontend environment
-
-| Variable | Purpose |
-| -------- | ------- |
-| `VITE_API_BASE_URL` | Base URL for Rails API (e.g. `http://localhost:3500`) |
-
-Create `frontend/.env.development` locally (not committed with secrets):
+One-off frontend task:
 
 ```bash
-echo 'VITE_API_BASE_URL=http://localhost:3500' > frontend/.env.development
+docker compose run --rm web npm run build
 ```
+
+Start stack:
+
+```bash
+docker compose up -d --build
+```
+
+After dependency changes, prefer `make rebuild` or `make frontend-install` / `make api-bundle` as appropriate.
+
+## Environment
+
+| Context | Notes |
+| ------- | ----- |
+| API | `RAILS_ENV` defaults from `docker-compose.yml` (usually `development`) |
+| Test | `make api-test` sets `RAILS_ENV=test` inside the container |
+| SPA → API | Compose sets `VITE_API_BASE_URL` for **web**; local override: `frontend/.env` / `.env.development` (see `docker-compose.yml`) |
 
 ## Parallel dev (two terminals)
 
-Terminal 1 — API:
+Terminal 1 — API only (foreground):
 
 ```bash
-cd api && bin/rails server -b 0.0.0.0 -p 3500
+make api-server
 ```
 
-Terminal 2 — frontend:
+Terminal 2 — Vite only (foreground):
 
 ```bash
-cd frontend && npm run dev
+make frontend-dev
 ```
 
-## Docker Compose
-
-When `docker-compose.yml` exists at repo root:
-
-```bash
-docker compose up --build
-```
-
-Typical URLs (see Compose file): API `http://localhost:3500`, Vite `http://localhost:5173`.
-
-After adding or upgrading **npm** packages, **`web`** installs them on startup (named volume on `node_modules`). If Vite cannot resolve a module, run **`make rebuild`** from the repo root, or **`docker compose run --rm web npm install`**, then **`docker compose up -d`** — see [development-setup.md](./development-setup.md).
-
-```bash
-make rebuild    # rebuild images, npm install into web volume, recreate containers
-make up
-make recreate   # recreate containers without image rebuild
-```
-
-## Seed (10,000 employees)
-
-```bash
-cd api
-bin/rails employees:seed CLEAR=1
-```
-
-`CLEAR=1` runs `Employee.delete_all` before bulk insert. See [tradeoffs.md](./tradeoffs.md) for sample timings.
-
-## Makefile shortcuts (optional)
-
-From repo root, if [`Makefile`](../Makefile) is present:
-
-```bash
-make help
-```
+Or one detached stack: `make up`.
 
 ## CI
 
-GitHub Actions (when added): lint + test on push/PR. Document deploy secrets in `README.md` or `DEPLOYMENT.md`, not in this file.
+CI may use the same images and `docker compose run` / `make api-test` patterns. Document any CI-specific overrides in the pipeline config, not duplicated here.

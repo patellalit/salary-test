@@ -1,28 +1,43 @@
-# Salary assessment — convenience targets. Requires `api/` and `frontend/` after scaffold.
+# Salary assessment — commands run inside Docker Compose services (repo root).
+# Do not invoke Ruby/Node toolchain directly on the host for project tasks.
+
 COMPOSE := docker compose
+
 .PHONY: help up down recreate rebuild logs ps \
-	api-bundle api-test api-server frontend-install frontend-dev test
+	api-bundle api-db api-db-reset-seed api-seed-employees api-seed-employees-clear \
+	api-test api-console api-server frontend-install frontend-dev frontend-test frontend-build frontend-lint test
 
 help:
-	@echo "Targets (run from repo root):"
-	@echo "  Docker Compose (api + web from docker-compose.yml):"
-	@echo "  make up              - start all services (detached), build images if needed"
-	@echo "  make down            - stop and remove containers, networks"
-	@echo "  make recreate        - recreate containers (--force-recreate), no image rebuild"
-	@echo "  make rebuild         - rebuild images (--no-cache), npm install into web volume, then up"
-	@echo "  make logs            - tail service logs (-f)"
-	@echo "  make ps              - list compose services"
+	@echo "All dev tasks use Docker Compose. From repo root:"
 	@echo ""
-	@echo "  make api-bundle      - bundle install in api/"
-	@echo "  make api-db          - db:prepare in api/"
-	@echo "  make api-test        - Rails tests in api/"
-	@echo "  make api-server      - Rails server :3500"
-	@echo "  make frontend-install - npm install in frontend/"
-	@echo "  make frontend-dev    - Vite dev server"
-	@echo "  make test            - api-test (extend with frontend when wired)"
-	@echo "See docs/commands.md for details."
+	@echo "  Stack:"
+	@echo "  make up              - start api + web (detached)"
+	@echo "  make down            - stop Compose stack"
+	@echo "  make recreate        - force-recreate containers"
+	@echo "  make rebuild         - rebuild images + web npm install + up"
+	@echo "  make logs | make ps"
+	@echo ""
+	@echo "  API (Rails) — docker compose run --rm api …"
+	@echo "  make api-bundle           - bundle install"
+	@echo "  make api-db               - db:prepare"
+	@echo "  make api-db-reset-seed    - db:reset + employees:seed (wipes DB)"
+	@echo "  make api-seed-employees       - rake employees:seed"
+	@echo "  make api-seed-employees-clear - CLEAR=1 employees:seed"
+	@echo "  make api-test             - test DB prepare + Rails test"
+	@echo "  make api-console          - bin/rails console"
+	@echo ""
+	@echo "  Web (Vite) — docker compose run --rm web …"
+	@echo "  make frontend-install     - npm install"
+	@echo "  make frontend-dev         - foreground: docker compose up web"
+	@echo "  make frontend-test | frontend-build | frontend-lint"
+	@echo ""
+	@echo "  Servers (foreground, same CMD as compose up):"
+	@echo "  make api-server           - compose up api"
+	@echo ""
+	@echo "  make test                 - api-test + frontend-test"
+	@echo "See docs/commands.md"
 
-## Docker Compose — all services defined in docker-compose.yml
+## Compose stack
 up:
 	$(COMPOSE) up -d --build
 
@@ -43,22 +58,49 @@ logs:
 ps:
 	$(COMPOSE) ps
 
+## API — always via container
+RUN_API := $(COMPOSE) run --rm api
+
 api-bundle:
-	cd api && bundle install
+	$(RUN_API) bundle install
 
 api-db:
-	cd api && bin/rails db:prepare
+	$(RUN_API) bin/rails db:prepare
+
+api-db-reset-seed:
+	$(RUN_API) sh -lc "bin/rails db:reset && bin/rails employees:seed"
+
+api-seed-employees:
+	$(RUN_API) bin/rails employees:seed
+
+api-seed-employees-clear:
+	$(COMPOSE) run --rm -e CLEAR=1 api bin/rails employees:seed
 
 api-test:
-	cd api && bin/rails test
+	$(RUN_API) sh -lc "RAILS_ENV=test bin/rails db:test:prepare && bin/rails test"
+
+api-console:
+	$(RUN_API) bin/rails console
 
 api-server:
-	cd api && bin/rails server -b 0.0.0.0 -p 3500
+	$(COMPOSE) up api
+
+## Frontend — via web service
+RUN_WEB := $(COMPOSE) run --rm web
 
 frontend-install:
-	cd frontend && npm install
+	$(RUN_WEB) npm install
 
 frontend-dev:
-	cd frontend && npm run dev
+	$(COMPOSE) up web
 
-test: api-test
+frontend-test:
+	$(RUN_WEB) npm run test
+
+frontend-build:
+	$(RUN_WEB) npm run build
+
+frontend-lint:
+	$(RUN_WEB) npm run lint
+
+test: api-test frontend-test

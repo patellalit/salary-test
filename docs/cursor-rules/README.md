@@ -5,6 +5,7 @@
 | Path | `alwaysApply` / `globs` |
 | ---- | ------------------------- |
 | [`.cursor/rules/project-core.mdc`](../../.cursor/rules/project-core.mdc) | `alwaysApply: true` |
+| [`.cursor/rules/docker-workflow.mdc`](../../.cursor/rules/docker-workflow.mdc) | `alwaysApply: true` |
 | [`.cursor/rules/rails-backend.mdc`](../../.cursor/rules/rails-backend.mdc) | `globs: api/**/*.rb` |
 | [`.cursor/rules/react-frontend.mdc`](../../.cursor/rules/react-frontend.mdc) | `globs: frontend/**/*.{ts,tsx}` |
 

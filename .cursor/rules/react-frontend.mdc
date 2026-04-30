@@ -6,6 +6,10 @@ alwaysApply: false
 
 # React frontend (`frontend/`)
 
+## Execution
+
+Prefer **`make frontend-*`** or `docker compose run --rm web …` from repo root (`docker-workflow.mdc`).
+
 ## TDD
 
 - Prefer **Vitest + Testing Library**; test behavior and accessibility labels, not implementation details.

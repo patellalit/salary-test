@@ -6,6 +6,10 @@ alwaysApply: false
 
 # Rails backend (`api/`)
 
+## Execution
+
+Prefer **`make api-*`** or `docker compose run --rm api …` from repo root (`docker-workflow.mdc`). Do not instruct host `bundle` / `bin/rails` paths for everyday tasks.
+
 ## TDD order
 
 1. Model or PORO spec → implementation.

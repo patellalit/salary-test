@@ -2,49 +2,44 @@
 
 HR-focused **Rails 8 API** (`api/`) + **React / Vite** SPA (`frontend/`). Salary amounts are stored as **integer cents** (`salary_cents`) — no floats for money.
 
-## Quick start (host)
+## Quick start (Docker — default)
 
-**API** (Ruby 3.3+ recommended; or use Docker below):
-
-```bash
-cd api
-bundle install
-bin/rails db:prepare
-bin/rails employees:seed CLEAR=1   # optional: 10k rows; see api/lib/tasks/employees.rake
-bin/rails server -b 0.0.0.0 -p 3500
-```
-
-**Frontend**:
+Requires **Docker Desktop**. From the **repository root**:
 
 ```bash
-cd frontend
-cp .env.example .env.development   # set VITE_API_BASE_URL if needed
-npm install
-npm run dev
+make up
+make help          # see all targets
 ```
 
-Open http://localhost:5173 — API at http://localhost:3500.
+- SPA: http://localhost:5173 — API: http://localhost:3500  
 
-API contract: `GET http://localhost:3500/openapi.yaml` — health (with DB ping): `GET /api/v1/health` (see `docs/monitoring.md`).
-
-## Docker Compose
+Optional bulk employees (destructive wipe of employee rows):
 
 ```bash
-docker compose up --build
+make api-seed-employees-clear
 ```
 
-Then seed inside the API container when ready:
+Full DB wipe + lookups + bulk seed:
 
 ```bash
-docker compose exec api bin/rails employees:seed CLEAR=1
+make api-db-reset-seed
 ```
+
+Copy `frontend/.env.example` → `frontend/.env.development` if you need overrides; Compose already sets `VITE_API_BASE_URL` for **web**.
 
 ## Tests
 
+From repo root:
+
 ```bash
-cd api && bin/rails test
-cd frontend && npm run test
+make test
 ```
+
+## Docker / Make reference
+
+[`docs/commands.md`](docs/commands.md) — Compose and `Makefile` conventions (all project commands run **inside** containers).
+
+API contract: `GET http://localhost:3500/openapi.yaml` — health (with DB ping): `GET /api/v1/health` (see `docs/monitoring.md`).
 
 ## Docs
 

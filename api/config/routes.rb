@@ -16,6 +16,7 @@ Rails.application.routes.draw do
       end
       get "stats/by_country/:country", to: "stats#by_country"
       get "stats/by_title", to: "stats#by_title"
+      get "stats/joins_timeseries", to: "stats#joins_timeseries"
     end
   end
 end

@@ -16,6 +16,7 @@ Live in **`.cursor/rules/`**:
 | File | Scope |
 | ---- | ------ |
 | `project-core.mdc` | Always — TDD, SOLID, stack, security |
+| `docker-workflow.mdc` | Always — run dev tasks via Compose / root `Makefile` |
 | `rails-backend.mdc` | `api/**/*.rb` |
 | `react-frontend.mdc` | `frontend/**/*.{ts,tsx}` |
 
