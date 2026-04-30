@@ -9,7 +9,7 @@ help:
 	@echo "  make up              - start all services (detached), build images if needed"
 	@echo "  make down            - stop and remove containers, networks"
 	@echo "  make recreate        - recreate containers (--force-recreate), no image rebuild"
-	@echo "  make rebuild         - rebuild images (--no-cache) then up --force-recreate"
+	@echo "  make rebuild         - rebuild images (--no-cache), npm install into web volume, then up"
 	@echo "  make logs            - tail service logs (-f)"
 	@echo "  make ps              - list compose services"
 	@echo ""
@@ -34,6 +34,7 @@ recreate:
 
 rebuild:
 	$(COMPOSE) build --no-cache
+	$(COMPOSE) run --rm web sh -lc "npm install"
 	$(COMPOSE) up -d --force-recreate --build
 
 logs:
