@@ -38,13 +38,13 @@ services:
     build:
       context: ./api
       dockerfile: Dockerfile
-    command: ./bin/rails server -b 0.0.0.0 -p 3000
+    command: ./bin/rails server -b 0.0.0.0 -p 3500
     volumes:
       - ./api:/rails
       - api_bundle:/usr/local/bundle
       - api_sqlite:/rails/db  # persist SQLite in dev if desired
     ports:
-      - "3000:3000"
+      - "3500:3500"
     environment:
       RAILS_ENV: development
     stdin_open: true
@@ -61,7 +61,7 @@ services:
     ports:
       - "5173:5173"
     environment:
-      VITE_API_BASE_URL: http://localhost:3000
+      VITE_API_BASE_URL: http://localhost:3500
 
 volumes:
   api_bundle:

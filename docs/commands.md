@@ -32,8 +32,8 @@ bin/rails db:seed          # when seed task exists
 bin/rails test
 # or: bundle exec rspec
 
-# Server (default port 3000)
-bin/rails server -b 0.0.0.0 -p 3000
+# Server (default port 3500 — was 3000; often busy)
+bin/rails server -b 0.0.0.0 -p 3500
 ```
 
 ### API environment (examples)
@@ -61,12 +61,12 @@ npm run lint             # when configured
 
 | Variable | Purpose |
 | -------- | ------- |
-| `VITE_API_BASE_URL` | Base URL for Rails API (e.g. `http://localhost:3000`) |
+| `VITE_API_BASE_URL` | Base URL for Rails API (e.g. `http://localhost:3500`) |
 
 Create `frontend/.env.development` locally (not committed with secrets):
 
 ```bash
-echo 'VITE_API_BASE_URL=http://localhost:3000' > frontend/.env.development
+echo 'VITE_API_BASE_URL=http://localhost:3500' > frontend/.env.development
 ```
 
 ## Parallel dev (two terminals)
@@ -74,7 +74,7 @@ echo 'VITE_API_BASE_URL=http://localhost:3000' > frontend/.env.development
 Terminal 1 — API:
 
 ```bash
-cd api && bin/rails server -b 0.0.0.0 -p 3000
+cd api && bin/rails server -b 0.0.0.0 -p 3500
 ```
 
 Terminal 2 — frontend:
@@ -91,7 +91,7 @@ When `docker-compose.yml` exists at repo root:
 docker compose up --build
 ```
 
-Typical URLs (see Compose file): API `http://localhost:3000`, Vite `http://localhost:5173`.
+Typical URLs (see Compose file): API `http://localhost:3500`, Vite `http://localhost:5173`.
 
 ## Seed (10,000 employees)
 

@@ -11,7 +11,7 @@ cd api
 bundle install
 bin/rails db:prepare
 bin/rails employees:seed CLEAR=1   # optional: 10k rows; see api/lib/tasks/employees.rake
-bin/rails server -b 0.0.0.0 -p 3000
+bin/rails server -b 0.0.0.0 -p 3500
 ```
 
 **Frontend**:
@@ -23,7 +23,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 — API at http://localhost:3000.
+Open http://localhost:5173 — API at http://localhost:3500.
 
 ## Docker Compose
 
