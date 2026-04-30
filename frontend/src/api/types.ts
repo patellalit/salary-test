@@ -22,6 +22,9 @@ export type CountryStats = {
   max_salary_cents: number | null
   avg_salary_cents: number | null
   spread_cents?: number | null
+  p50_salary_cents?: number | null
+  p75_salary_cents?: number | null
+  p90_salary_cents?: number | null
 }
 
 export type TitleStats = {
@@ -34,3 +37,14 @@ export type TitleStats = {
 }
 
 export type ApiErrors = Record<string, string[]>
+
+export type EmployeeFilters = {
+  country?: string
+  job_title?: string
+  department?: string
+  employment_type?: string
+  salary_cents_gte?: string
+  salary_cents_lte?: string
+  joined_on_after?: string
+  joined_on_before?: string
+}

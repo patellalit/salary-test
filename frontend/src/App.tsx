@@ -1,17 +1,26 @@
 import { AppBar, Box, Button, CssBaseline, Toolbar, Typography } from '@mui/material'
 import { ThemeProvider, createTheme } from '@mui/material/styles'
-import { Link as RouterLink, Navigate, Route, Routes } from 'react-router-dom'
+import { Link as RouterLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import { clearToken } from './auth/storage'
 import { EmployeesPage } from './pages/EmployeesPage'
 import { InsightsPage } from './pages/InsightsPage'
+import { LoginPage } from './pages/LoginPage'
+import { ProtectedRoute } from './routes/ProtectedRoute'
 
 const theme = createTheme({
   palette: { mode: 'light' },
 })
 
-export default function App() {
+function AppShell({ children }: { children: React.ReactNode }) {
+  const navigate = useNavigate()
+
+  function logout() {
+    clearToken()
+    navigate('/login', { replace: true })
+  }
+
   return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
+    <>
       <AppBar position="static" color="default" elevation={1}>
         <Toolbar>
           <Typography variant="h6" sx={{ flexGrow: 1 }}>
@@ -23,15 +32,44 @@ export default function App() {
           <Button component={RouterLink} to="/insights" color="inherit">
             Insights
           </Button>
+          <Button color="inherit" onClick={logout}>
+            Sign out
+          </Button>
         </Toolbar>
       </AppBar>
-      <Box>
-        <Routes>
-          <Route path="/" element={<EmployeesPage />} />
-          <Route path="/insights" element={<InsightsPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Box>
+      <Box>{children}</Box>
+    </>
+  )
+}
+
+export default function App() {
+  return (
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route
+          path="/"
+          element={
+            <ProtectedRoute>
+              <AppShell>
+                <EmployeesPage />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/insights"
+          element={
+            <ProtectedRoute>
+              <AppShell>
+                <InsightsPage />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </ThemeProvider>
   )
 }

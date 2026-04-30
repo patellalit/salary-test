@@ -19,8 +19,17 @@ import {
   Typography,
 } from '@mui/material'
 import { useCallback, useEffect, useState } from 'react'
-import { createEmployee, deleteEmployee, fetchEmployees, updateEmployee, type EmployeePayload } from '../api/employees'
-import type { Employee } from '../api/types'
+import { useNavigate } from 'react-router-dom'
+import { clearToken } from '../auth/storage'
+import {
+  createEmployee,
+  deleteEmployee,
+  downloadEmployeesCsv,
+  fetchEmployees,
+  updateEmployee,
+  type EmployeePayload,
+} from '../api/employees'
+import type { Employee, EmployeeFilters } from '../api/types'
 import { dollarsInputToCents, formatUsdFromCents } from '../lib/money'
 
 const emptyForm = {
@@ -34,31 +43,67 @@ const emptyForm = {
   joined_on: '',
 }
 
+const emptyFilterDraft = {
+  country: '',
+  job_title: '',
+  department: '',
+  employment_type: '',
+  salary_min_dollars: '',
+  salary_max_dollars: '',
+  joined_on_after: '',
+  joined_on_before: '',
+}
+
+function draftToAppliedFilters(draft: typeof emptyFilterDraft): EmployeeFilters {
+  const f: EmployeeFilters = {}
+  const c = draft.country.trim().toUpperCase()
+  if (c) f.country = c
+  if (draft.job_title.trim()) f.job_title = draft.job_title.trim()
+  if (draft.department.trim()) f.department = draft.department.trim()
+  if (draft.employment_type.trim()) f.employment_type = draft.employment_type.trim()
+  const minC = dollarsInputToCents(draft.salary_min_dollars)
+  if (!Number.isNaN(minC) && minC > 0) f.salary_cents_gte = String(minC)
+  const maxC = dollarsInputToCents(draft.salary_max_dollars)
+  if (!Number.isNaN(maxC) && maxC > 0) f.salary_cents_lte = String(maxC)
+  if (draft.joined_on_after.trim()) f.joined_on_after = draft.joined_on_after.trim()
+  if (draft.joined_on_before.trim()) f.joined_on_before = draft.joined_on_before.trim()
+  return f
+}
+
 export function EmployeesPage() {
+  const navigate = useNavigate()
   const [rows, setRows] = useState<Employee[]>([])
   const [page, setPage] = useState(0)
   const [perPage, setPerPage] = useState(25)
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(false)
+  const [exporting, setExporting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<Employee | null>(null)
   const [form, setForm] = useState(emptyForm)
   const [formErrors, setFormErrors] = useState<Record<string, string>>({})
+  const [filterDraft, setFilterDraft] = useState(emptyFilterDraft)
+  const [appliedFilters, setAppliedFilters] = useState<EmployeeFilters>({})
 
   const load = useCallback(async () => {
     setLoading(true)
     setError(null)
     try {
-      const res = await fetchEmployees(page + 1, perPage)
+      const res = await fetchEmployees(page + 1, perPage, appliedFilters)
       setRows(res.data)
       setTotal(res.meta.total_count)
     } catch (e) {
+      if (e instanceof Error && e.message === 'Unauthorized') {
+        clearToken()
+        navigate('/login', { replace: true })
+        return
+      }
       setError(e instanceof Error ? e.message : 'Failed to load')
     } finally {
       setLoading(false)
     }
-  }, [page, perPage])
+  }, [page, perPage, appliedFilters, navigate])
 
   useEffect(() => {
     void load()
@@ -139,6 +184,11 @@ export function EmployeesPage() {
       setDialogOpen(false)
       await load()
     } catch (e) {
+      if (e instanceof Error && e.message === 'Unauthorized') {
+        clearToken()
+        navigate('/login', { replace: true })
+        return
+      }
       setError(e instanceof Error ? e.message : 'Save failed')
     }
   }
@@ -149,7 +199,40 @@ export function EmployeesPage() {
       await deleteEmployee(row.id)
       await load()
     } catch (e) {
+      if (e instanceof Error && e.message === 'Unauthorized') {
+        clearToken()
+        navigate('/login', { replace: true })
+        return
+      }
       setError(e instanceof Error ? e.message : 'Delete failed')
+    }
+  }
+
+  function applyFilters() {
+    setAppliedFilters(draftToAppliedFilters(filterDraft))
+    setPage(0)
+  }
+
+  function clearFilters() {
+    setFilterDraft(emptyFilterDraft)
+    setAppliedFilters({})
+    setPage(0)
+  }
+
+  async function onExportCsv() {
+    setExporting(true)
+    setError(null)
+    try {
+      await downloadEmployeesCsv(appliedFilters)
+    } catch (e) {
+      if (e instanceof Error && e.message === 'Unauthorized') {
+        clearToken()
+        navigate('/login', { replace: true })
+        return
+      }
+      setError(e instanceof Error ? e.message : 'Export failed')
+    } finally {
+      setExporting(false)
     }
   }
 
@@ -167,6 +250,78 @@ export function EmployeesPage() {
           {error}
         </Alert>
       ) : null}
+
+      <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
+        <Typography variant="subtitle1" sx={{ mb: 1 }}>
+          Filters
+        </Typography>
+        <Stack spacing={2} sx={{ flexDirection: { xs: 'column', md: 'row' }, flexWrap: 'wrap' }}>
+          <TextField
+            label="Country (ISO-2)"
+            value={filterDraft.country}
+            onChange={(e) => setFilterDraft((d) => ({ ...d, country: e.target.value }))}
+            slotProps={{ htmlInput: { maxLength: 2 } }}
+            sx={{ minWidth: 120 }}
+          />
+          <TextField
+            label="Job title contains"
+            value={filterDraft.job_title}
+            onChange={(e) => setFilterDraft((d) => ({ ...d, job_title: e.target.value }))}
+            sx={{ minWidth: 180 }}
+          />
+          <TextField
+            label="Department"
+            value={filterDraft.department}
+            onChange={(e) => setFilterDraft((d) => ({ ...d, department: e.target.value }))}
+            sx={{ minWidth: 140 }}
+          />
+          <TextField
+            label="Employment type"
+            value={filterDraft.employment_type}
+            onChange={(e) => setFilterDraft((d) => ({ ...d, employment_type: e.target.value }))}
+            sx={{ minWidth: 140 }}
+          />
+          <TextField
+            label="Min salary (USD)"
+            value={filterDraft.salary_min_dollars}
+            onChange={(e) => setFilterDraft((d) => ({ ...d, salary_min_dollars: e.target.value }))}
+            sx={{ minWidth: 140 }}
+          />
+          <TextField
+            label="Max salary (USD)"
+            value={filterDraft.salary_max_dollars}
+            onChange={(e) => setFilterDraft((d) => ({ ...d, salary_max_dollars: e.target.value }))}
+            sx={{ minWidth: 140 }}
+          />
+          <TextField
+            label="Joined on or after"
+            type="date"
+            value={filterDraft.joined_on_after}
+            onChange={(e) => setFilterDraft((d) => ({ ...d, joined_on_after: e.target.value }))}
+            slotProps={{ inputLabel: { shrink: true } }}
+            sx={{ minWidth: 160 }}
+          />
+          <TextField
+            label="Joined on or before"
+            type="date"
+            value={filterDraft.joined_on_before}
+            onChange={(e) => setFilterDraft((d) => ({ ...d, joined_on_before: e.target.value }))}
+            slotProps={{ inputLabel: { shrink: true } }}
+            sx={{ minWidth: 160 }}
+          />
+        </Stack>
+        <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: 'wrap' }}>
+          <Button variant="contained" onClick={applyFilters}>
+            Apply filters
+          </Button>
+          <Button variant="outlined" onClick={clearFilters}>
+            Clear
+          </Button>
+          <Button variant="outlined" disabled={exporting} onClick={() => void onExportCsv()}>
+            {exporting ? 'Exporting…' : 'Export CSV'}
+          </Button>
+        </Stack>
+      </Paper>
 
       <TableContainer component={Paper}>
         <Table size="small">

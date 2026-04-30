@@ -9,11 +9,14 @@ import {
   Typography,
 } from '@mui/material'
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { clearToken } from '../auth/storage'
 import { fetchCountryStats, fetchTitleStats } from '../api/stats'
 import type { CountryStats, TitleStats } from '../api/types'
 import { formatUsdFromCents } from '../lib/money'
 
 export function InsightsPage() {
+  const navigate = useNavigate()
   const [country, setCountry] = useState('US')
   const [jobTitle, setJobTitle] = useState('Software Engineer')
   const [countryStats, setCountryStats] = useState<CountryStats | null>(null)
@@ -26,6 +29,11 @@ export function InsightsPage() {
       const res = await fetchCountryStats(country)
       setCountryStats(res.data)
     } catch (e) {
+      if (e instanceof Error && e.message === 'Unauthorized') {
+        clearToken()
+        navigate('/login', { replace: true })
+        return
+      }
       setError(e instanceof Error ? e.message : 'Failed')
     }
   }
@@ -36,6 +44,11 @@ export function InsightsPage() {
       const res = await fetchTitleStats(country, jobTitle)
       setTitleStats(res.data)
     } catch (e) {
+      if (e instanceof Error && e.message === 'Unauthorized') {
+        clearToken()
+        navigate('/login', { replace: true })
+        return
+      }
       setError(e instanceof Error ? e.message : 'Failed')
     }
   }
@@ -90,6 +103,18 @@ export function InsightsPage() {
                   <Typography>
                     Average:{' '}
                     {countryStats.avg_salary_cents != null ? formatUsdFromCents(countryStats.avg_salary_cents) : '—'}
+                  </Typography>
+                  <Typography>
+                    p50:{' '}
+                    {countryStats.p50_salary_cents != null ? formatUsdFromCents(countryStats.p50_salary_cents) : '—'}
+                  </Typography>
+                  <Typography>
+                    p75:{' '}
+                    {countryStats.p75_salary_cents != null ? formatUsdFromCents(countryStats.p75_salary_cents) : '—'}
+                  </Typography>
+                  <Typography>
+                    p90:{' '}
+                    {countryStats.p90_salary_cents != null ? formatUsdFromCents(countryStats.p90_salary_cents) : '—'}
                   </Typography>
                   {countryStats.spread_cents != null ? (
                     <Typography>Spread (max − min): {formatUsdFromCents(countryStats.spread_cents)}</Typography>
